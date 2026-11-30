@@ -4,7 +4,7 @@ $u = usuario_atual();
 $tituloPagina = isset($titulo) && $titulo ? $titulo . ' | Esquerda Indica' : 'Esquerda Indica';
 $aba = $aba ?? '';
 $semAbas = !empty($semAbas) || !$u;
-$pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FROM solicitacoes WHERE status = 'pendente'") : 0;
+$pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FROM solicitacoes WHERE status = 'pendente'") + comunidade_pendencias() : 0;
 ?><!doctype html>
 <html lang="pt-BR">
 <head>
@@ -61,6 +61,9 @@ $pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FR
     <a href="<?= e(url('buscar')) ?>" class="aba<?= $aba === 'buscar' ? ' ativa' : '' ?>"<?= $aba === 'buscar' ? ' aria-current="page"' : '' ?>><?= icon('buscar') ?><span>Buscar</span></a>
     <?php if (cfg('vagas_ativas') === '1'): ?>
       <a href="<?= e(url('vagas')) ?>" class="aba<?= $aba === 'vagas' ? ' ativa' : '' ?>"<?= $aba === 'vagas' ? ' aria-current="page"' : '' ?>><?= icon('vaga') ?><span>Vagas</span></a>
+    <?php endif; ?>
+    <?php if (comunidade_ativa()): ?>
+      <a href="<?= e(url('comunidade')) ?>" class="aba<?= $aba === 'comunidade' ? ' ativa' : '' ?>"<?= $aba === 'comunidade' ? ' aria-current="page"' : '' ?>><?= icon('comunidade') ?><span>Comunidade</span></a>
     <?php endif; ?>
     <?php if ($u['papel'] === 'admin'): ?>
       <a href="<?= e(url('admin')) ?>" class="aba<?= $aba === 'admin' ? ' ativa' : '' ?>"<?= $aba === 'admin' ? ' aria-current="page"' : '' ?>><?= icon('admin') ?><span>Admin</span><?php if ($pendentesAdmin): ?><b class="aba-badge"><?= $pendentesAdmin ?></b><?php endif; ?></a>

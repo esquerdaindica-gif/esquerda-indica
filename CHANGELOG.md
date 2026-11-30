@@ -131,3 +131,36 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 
 ### Corrigido
 - O `publicar.sh` pedia pacotes `php8.3-*`, que não existem no Ubuntu 26.04. Agora usa os pacotes genéricos da distribuição e funciona em qualquer versão a partir da 24.04.
+
+## [Em desenvolvimento] 0.5.0: Comunidade
+
+### Adicionado
+- Estrutura do banco para a Comunidade (`0002_comunidade.sql`): iniciativas, organizações, eventos, categorias compartilhadas, representantes de organizações e revisões com o histórico de decisões. Nenhuma tabela existente foi alterada.
+- Camada única de regras da Comunidade (`app/lib/comunidade.php`): permissões por papel e por responsável, política de publicação configurável por tipo (aprovação prévia como padrão), transições de status, aprovação, rejeição com justificativa, arquivamento e restauração.
+- Conteúdo já publicado só muda depois de a nova versão ser aprovada. A versão anterior continua no ar enquanto a edição está em análise.
+- Cadastrar uma organização não comprova representação: o vínculo fica pendente até a moderação confirmar.
+- Aba **Comunidade** com apresentação, busca em iniciativas e organizações, e listas com filtros por área, estado e cidade (quem atua em todo o Brasil aparece em qualquer região).
+- Páginas de iniciativa e de organização, com contatos públicos, organização responsável e iniciativas ligadas. O nome de quem cadastrou nunca aparece.
+- Cadastro e edição de iniciativas e organizações, com rascunho, envio para análise e a mensagem de confirmação. Edição de conteúdo publicado vai para nova análise.
+- **Minhas publicações** (em Minha conta): situação de cada publicação, motivo de rejeição, reenvio de rascunhos e arquivamento.
+- Imagem de divulgação em 16:9, reprocessada no servidor. Até a aprovação ela fica fora da pasta pública e só quem edita ou modera vê a prévia.
+- Com a Comunidade configurada como pública, visitantes sem conta veem o que já foi aprovado. A tela de apresentação ganhou um link para ela.
+- **Eventos**: cadastro com data, horário e fuso (horário de Brasília, Amazonas, Acre e Noronha), modalidade presencial, online ou híbrida, local público e link externo de inscrição. Sem venda de ingressos nem inscrição interna.
+- Lista de eventos com abas Próximos e Encerrados e filtros por período, modalidade, área e região (eventos online aparecem em qualquer região). Evento encerrado continua consultável como histórico, sem arquivamento automático.
+- Eventos ligados a organizações e iniciativas, com os próximos eventos nas páginas delas.
+- **Moderação da Comunidade** no painel (Admin > Moderação da Comunidade): fila de envios em análise com filtro por tipo, análise de cada envio com quem enviou e quando, antes e depois para alterações de conteúdo no ar, aprovação, rejeição com motivo obrigatório, histórico de decisões, conteúdos por situação com arquivamento (motivo obrigatório) e restauração.
+- Pedidos de representação de organizações: confirmar, recusar ou revogar, com registro no histórico. Na aprovação, a moderação confirma ou retira o vínculo de quem indicou uma organização que ainda não representa.
+- Indicador e selo na aba Admin com o que espera análise, e grupo Comunidade no histórico de atualizações.
+- Histórico de análises (envios, decisões e motivos) na página da publicação, para quem a mantém.
+- Dados de exemplo da Comunidade em `bin/dados-exemplo.php`, com eventos próximos e um encerrado.
+- Guia do módulo em `docs/comunidade.md`, com o fluxo, as permissões, os cuidados de privacidade e cada critério de aceitação ligado ao teste que o confere.
+- Testes automatizados sem dependências (`php bin/testes.php`), com banco de teste separado, incluindo testes pelo navegador (acesso, CSRF, XSS, envio, filtros e imagens) num servidor embutido. Rodam no GitHub com MySQL 8.0 e MariaDB 10.6.
+
+### Alterado
+- Ao excluir uma conta, o conteúdo da Comunidade que só aquela pessoa mantinha é arquivado.
+- `cfg_salvar()` passa a atualizar as configurações já lidas na mesma requisição.
+- O `publicar.sh` preserva as imagens da Comunidade em atualizações.
+- Barra de abas com a nova aba Comunidade. O cache do app instalado passa para `ei-v4`.
+- Etiquetas longas quebram linha nos cartões da Comunidade em telas estreitas.
+- Cartões de pedidos no painel quebram linhas longas em vez de vazar da tela no celular.
+- `processar_foto()` passa a usar as funções comuns `imagem_abrir()` e `imagem_gravar()`, sem mudar o resultado.

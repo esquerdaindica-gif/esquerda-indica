@@ -249,6 +249,31 @@ Tudo o que decide "pode ou não pode" mora em `app/lib/regras.php`. Assim, a tel
 
 As configurações têm um valor padrão em `CONFIG_PADRAO` e podem ser trocadas pela administração, que grava na tabela `configuracoes`. Se a tabela ainda não existe (antes da migração), o app usa os padrões e continua funcionando.
 
+### Comunidade
+
+As regras da Comunidade (iniciativas, organizações e eventos) ficam num arquivo próprio, `app/lib/comunidade.php`, pelo tamanho. Páginas e telas nunca decidem sozinhas se algo pode ser publicado: elas chamam estas funções.
+
+| Função | Responde ou faz |
+|---|---|
+| `comunidade_pode_criar/editar/ver($u, ...)` | Quem pode cadastrar, editar e ver cada item |
+| `comunidade_vinculo_organizacao($u, $org)` | A pessoa pode indicar essa organização? (`ok`, `confirmar` ou `nao`) |
+| `comunidade_politica($tipo, $u)` | Aprovação prévia ou publicação automática (configurável por tipo) |
+| `comunidade_salvar($u, $tipo, $id, $dados, $enviar)` | Cria ou altera, como rascunho ou enviado para análise |
+| `comunidade_aprovar / rejeitar / arquivar / restaurar` | Ações de moderação, sempre com `historico()` |
+| `comunidade_decidir_representacao($mod, $org, $uid, $decisao)` | Confirma, recusa ou revoga um representante |
+| `comunidade_revisoes_moderacao()` e `comunidade_pendencias()` | Fila, decisões e contagem para o painel (com os dados de quem enviou, só para a moderação) |
+| `comunidade_sql_visivel($alias)` | Condição SQL de conteúdo visível ao público |
+
+Eventos guardam `inicio_em` e `fim_em` no fuso da plataforma, para comparar com `NOW()`, e o fuso do local em `fuso`. `evento_para_plataforma()` converte o que a pessoa digitou e `evento_no_fuso()` faz o caminho inverso para exibir. Evento encerrado não é um status: é calculado por `evento_encerrado()` e `evento_sql_encerrado()` (sem término, vale até o fim do dia de início).
+
+As páginas ficam em `app/pages/comunidade/` e as telas em `app/views/comunidade/`. Como o roteador só entrega um número na URL, cada tipo tem uma página de entrada de duas linhas (por exemplo `item_iniciativa.php`) que define `$tipo` e inclui a página comum (`item.php`, `lista.php`, `form.php`). Toda página pública começa com `comunidade_acesso()`, que respeita as configurações `comunidade_ativa` e `comunidade_publica`.
+
+A regra central: a linha de `organizacoes`, `iniciativas` ou `eventos` é a versão que o público vê, e só muda na aprovação. Cada envio vira uma linha em `comunidade_revisoes`, que guarda também a decisão e a justificativa. Quem cadastrou (`cadastrado_por`) e os representantes (`organizacao_membros`) nunca aparecem em telas públicas.
+
+### Testes
+
+`php bin/testes.php` roda os arquivos `tests/*_test.php` num banco separado, configurado em `db_teste` no `app/config.php`. O nome desse banco precisa terminar em `_teste`, porque ele é apagado e recriado a cada execução. Os testes usam só `teste()`, `confere()`, `igual()` e `lanca()`, definidos no próprio `bin/testes.php`. Para testar pelo navegador, `http()`, `logar()` e `csrf()` sobem o app num servidor embutido do PHP (`tests/servidor.php`) ligado ao mesmo banco de teste.
+
 ## 8. Histórico e auditoria
 
 Toda ação importante chama `historico()`:
@@ -326,6 +351,7 @@ Com o bloco `mail` preenchido em `app/config.php`, o envio é por SMTP. Sem ele,
 | `lib/auth.php` | `usuario_atual`, `eh_admin`, `exigir_login`, `exigir_admin`, `fazer_login`, `fazer_logout`, limite de tentativas |
 | `lib/perfil.php` | `carregar_perfil`, `validar_perfil`, `salvar_perfil`, `perfil_snapshot`, `diff_snapshot`, `excluir_usuario` |
 | `lib/regras.php` | `cfg`, `situacao_edicao`, `cnpj_valido`, `validar_empresa`, `direito_vagas`, `validar_vaga`, `situacao_vaga` |
+| `lib/comunidade.php` | `comunidade_pode_*`, `comunidade_politica`, `comunidade_salvar`, `comunidade_aprovar`, `comunidade_rejeitar`, `comunidade_arquivar`, `comunidade_restaurar`, `evento_encerrado` |
 | `lib/foto.php` | `processar_foto` (recorta, reduz e converte para WebP), `apagar_foto` |
 | `lib/mail.php` | `enviar_email`, `email_modelo` |
 | `lib/migracoes.php` | `aplicar_migracoes`, `comandos_sql` |
