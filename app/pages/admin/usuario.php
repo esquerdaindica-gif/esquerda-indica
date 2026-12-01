@@ -2,12 +2,19 @@
 $eu = exigir_admin();
 $id = (int)$param;
 $p = carregar_perfil($id);
-if (!$p || $p['papel'] !== 'usuario') nao_encontrado();
+if (!$p) nao_encontrado();
 $label = label_usuario($p);
 $aqui = 'admin/usuarios/' . $id;
 
 if (is_post()) {
     $acao = (string)input('acao');
+
+    // Contas de administrador só aceitam a troca de tipo. Sem isso, um administrador poderia tomar a conta
+    // de outro trocando o e-mail ou a senha. Para qualquer outra ação, primeiro se retira o cargo.
+    if ($p['papel'] === 'admin' && $acao !== 'tipo') {
+        flash('erro', 'Esta é uma conta de administrador. Para fazer isso, primeiro retire o cargo.');
+        redirect($aqui);
+    }
 
     switch ($acao) {
         case 'salvar':
@@ -65,11 +72,25 @@ if (is_post()) {
             flash('sucesso', 'Conta bloqueada. O perfil saiu das buscas.');
             redirect($aqui);
 
-        case 'permissao_midia':
-            // Editor de mídia: acesso só à curadoria da Central Política (/midia), sem o painel da administração
-            $dar = input('valor') === '1';
-            conceder_permissao($eu, $id, PERMISSAO_EDITOR_MIDIA, $dar);
-            flash('sucesso', $dar ? 'Permissão de editor de mídia concedida. A pessoa acessa a curadoria pela Minha conta.' : 'Permissão de editor de mídia retirada.');
+        case 'tipo':
+            $tipo = (string)input('tipo');
+            // Dar ou tirar o cargo de administrador pede a senha de quem está fazendo
+            if (($tipo === 'admin') !== ($p['papel'] === 'admin')) {
+                if (!limite_consumir('tipo_usuario', (string)$eu['id'], 10, 15)) {
+                    flash('erro', 'Muitas tentativas. Espere alguns minutos e tente de novo.');
+                    redirect($aqui);
+                }
+                if (!password_verify((string)($_POST['senha_atual'] ?? ''), $eu['senha_hash'])) {
+                    guardar_form([], ['senha_atual' => 'Senha incorreta.']);
+                    flash('erro', 'Para mudar um cargo de administrador, informe a sua senha.');
+                    redirect($aqui);
+                }
+            }
+            try {
+                flash('sucesso', definir_tipo_usuario($eu, $id, $tipo));
+            } catch (PapelErro $e) {
+                flash('erro', $e->getMessage());
+            }
             redirect($aqui);
 
         case 'confirmar_email':
@@ -146,6 +167,17 @@ if (is_post()) {
             redirect('admin/usuarios');
     }
     redirect($aqui);
+}
+
+if ($p['papel'] === 'admin') {
+    render('admin/usuario_equipe', [
+        'titulo' => nome_exibicao($p),
+        'voltar' => url('admin/usuarios'),
+        'aba' => 'admin',
+        'p' => $p,
+        'eu' => $eu,
+        'hist' => all('SELECT * FROM historico WHERE usuario_id = ? ORDER BY id DESC LIMIT 30', [$id]),
+    ]);
 }
 
 if (input('editar')) {

@@ -1,6 +1,6 @@
 <?php
 $eu = exigir_login();
-if ($eu['papel'] === 'admin') redirect('admin');
+if (!tem_perfil($eu)) redirect('admin');
 
 $p = carregar_perfil((int)$eu['id']);
 $ed = situacao_edicao($p);

@@ -58,9 +58,9 @@ if (is_post()) {
     redirect('admin/servicos');
 }
 
-$servicos = all("SELECT s.*, COUNT(u.id) AS n FROM servicos s LEFT JOIN usuarios u ON u.servico_id = s.id AND u.papel = 'usuario'
+$servicos = all("SELECT s.*, COUNT(u.id) AS n FROM servicos s LEFT JOIN usuarios u ON u.servico_id = s.id AND " . sql_tem_perfil() . "
     GROUP BY s.id ORDER BY s.grupo, s.nome");
-$outros = all("SELECT servico_outro AS texto, COUNT(*) AS n FROM usuarios WHERE papel = 'usuario' AND servico_id IS NULL AND servico_outro IS NOT NULL
+$outros = all("SELECT servico_outro AS texto, COUNT(*) AS n FROM usuarios WHERE " . sql_tem_perfil('') . " AND servico_id IS NULL AND servico_outro IS NOT NULL
     GROUP BY servico_outro ORDER BY n DESC, servico_outro");
 $grupos = array_values(array_unique(array_column($servicos, 'grupo')));
 

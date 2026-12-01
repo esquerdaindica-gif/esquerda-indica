@@ -4,9 +4,7 @@ $primeiroNome = explode(' ', trim($u['responsavel']))[0];
 <section class="destaque">
   <p class="destaque-ola">Olá, <?= e($primeiroNome) ?></p>
   <h1 class="destaque-manchete">Precisa de alguém? A rede indica.</h1>
-  <div class="numeros">
-    <div class="numero"><span class="numero-valor"><?= numero($cont['ativos']) ?></span><span class="numero-rotulo"><?= $cont['ativos'] === 1 ? 'profissional ativo' : 'profissionais ativos' ?></span></div>
-  </div>
+  <?php partial('numeros_rede', ['cont' => $cont, 'comLink' => true]); ?>
   <a class="busca-rapida" href="<?= e(url('buscar')) ?>"><?= icon('buscar') ?><span>Buscar por serviço, cidade ou nome</span></a>
 </section>
 

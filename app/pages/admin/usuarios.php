@@ -6,7 +6,7 @@ $status = (string)input('status');
 $pagina = max(1, (int)input('pagina', 1));
 $porPagina = 30;
 
-$w = ["u.papel = 'usuario'"];
+$w = ['1 = 1'];
 $p = [];
 if ($q !== '') {
     $t = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $q) . '%';
@@ -15,6 +15,11 @@ if ($q !== '') {
     array_push($p, $t, $t, $t, $dig !== '' ? "%$dig%" : $t, $dig !== '' ? "%$dig%" : $t);
 }
 if (in_array($status, ['ativo', 'bloqueado', 'pendente'], true)) { $w[] = 'u.status = ?'; $p[] = $status; }
+if ($status === 'admins') $w[] = "u.papel = 'admin'";
+if ($status === 'editores') {
+    $w[] = "u.papel = 'usuario' AND EXISTS (SELECT 1 FROM usuario_permissoes up WHERE up.usuario_id = u.id AND up.permissao = ?)";
+    $p[] = PERMISSAO_EDITOR_MIDIA;
+}
 if ($status === 'sem_alteracoes') $w[] = 'u.edicoes_usadas >= u.edicoes_limite';
 if ($status === 'empresas') $w[] = 'u.cnpj IS NOT NULL';
 $where = implode(' AND ', $w);

@@ -1,6 +1,6 @@
 <?php
 $eu = exigir_login();
-if ($eu['papel'] === 'admin') redirect('admin');
+if (!tem_perfil($eu)) redirect('admin');
 
 if (is_post()) {
     if (!empty($_POST['remover'])) {

@@ -2,7 +2,7 @@
 $eu = exigir_login();
 $p = carregar_perfil((int)$param);
 $admin = $eu['papel'] === 'admin';
-if (!$p || $p['papel'] !== 'usuario' || ($p['status'] !== 'ativo' && !$admin)) nao_encontrado();
+if (!$p || !tem_perfil($p) || ($p['status'] !== 'ativo' && !$admin)) nao_encontrado();
 perfil_registrar_visita($eu, $p);
 $meu = (int)$eu['id'] === (int)$p['id'];
 

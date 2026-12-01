@@ -248,6 +248,8 @@ function excluir_usuario(int $uid, string $autorTipo, string $resumo, ?string $m
 {
     $u = one('SELECT * FROM usuarios WHERE id = ?', [$uid]);
     if (!$u) return;
+    // Última barreira: nenhuma tela ou rotina apaga um administrador. Primeiro é preciso retirar o cargo
+    if ($u['papel'] === 'admin' || admin_principal($u)) throw new PapelErro('Contas de administrador não podem ser excluídas.');
     $snap = perfil_snapshot($uid);
     $pedidos = all('SELECT motivo, status, resposta, criado_em, resolvido_em FROM solicitacoes WHERE usuario_id = ? ORDER BY id', [$uid]);
     $vagas = array_map('vaga_snapshot', all(VAGA_SELECT . ' WHERE v.usuario_id = ? ORDER BY v.id', [$uid]));

@@ -15,7 +15,7 @@ $porPagina = 20;
 /** Monta o WHERE da busca. $partes define quais filtros entram; $cobertura usa a área de atendimento. */
 function busca_where(array $f, array $partes, bool $cobertura = true): array
 {
-    $w = ["u.papel = 'usuario'", "u.status = 'ativo'"];
+    $w = [sql_tem_perfil(), "u.status = 'ativo'"];
     $p = [];
     if (in_array('q', $partes) && $f['q'] !== '') {
         $t = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $f['q']) . '%';

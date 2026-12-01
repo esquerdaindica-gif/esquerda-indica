@@ -20,7 +20,7 @@ $semanas = [];
 $seg = strtotime('monday this week');
 for ($i = 11; $i >= 0; $i--) $semanas[date('Y-m-d', strtotime("-$i week", $seg))] = 0;
 $primeira = array_key_first($semanas);
-foreach (all("SELECT DATE(criado_em) AS dia, COUNT(*) AS n FROM usuarios WHERE papel = 'usuario' AND criado_em >= ? GROUP BY DATE(criado_em)", [$primeira]) as $r) {
+foreach (all("SELECT DATE(criado_em) AS dia, COUNT(*) AS n FROM usuarios WHERE " . sql_tem_perfil('') . " AND criado_em >= ? GROUP BY DATE(criado_em)", [$primeira]) as $r) {
     $s = date('Y-m-d', strtotime('monday this week', strtotime($r['dia'])));
     if (isset($semanas[$s])) $semanas[$s] += (int)$r['n'];
 }
@@ -50,8 +50,8 @@ $fontes = central_ativa() ? numeros_seguro(fn() => all("SELECT fo.nome, COUNT(*)
     WHERE n.status = 'publicada' AND n.publicado_em > NOW() - INTERVAL 30 DAY GROUP BY fo.id, fo.nome ORDER BY n DESC LIMIT 10"), []) : [];
 
 $tiles = [
-    ['Membros ativos', (int)val("SELECT COUNT(*) FROM usuarios WHERE papel = 'usuario' AND status = 'ativo'"), url('admin/usuarios', ['status' => 'ativo'])],
-    ['Novos em 30 dias', (int)val("SELECT COUNT(*) FROM usuarios WHERE papel = 'usuario' AND criado_em > NOW() - INTERVAL 30 DAY"), url('admin/usuarios', ['ordem' => 'recentes'])],
+    ['Membros ativos', (int)val("SELECT COUNT(*) FROM usuarios WHERE " . sql_tem_perfil('') . " AND status = 'ativo'"), url('admin/usuarios', ['status' => 'ativo'])],
+    ['Novos em 30 dias', (int)val("SELECT COUNT(*) FROM usuarios WHERE " . sql_tem_perfil('') . " AND criado_em > NOW() - INTERVAL 30 DAY"), url('admin/usuarios', ['ordem' => 'recentes'])],
     ['Visitas a perfis em 30 dias', (int)numeros_seguro(fn() => val('SELECT COALESCE(SUM(total), 0) FROM perfil_visitas WHERE dia > CURDATE() - INTERVAL 30 DAY'), 0), null],
     ['Recomendações publicadas', (int)numeros_seguro(fn() => val("SELECT COUNT(*) FROM recomendacoes WHERE status = 'publicada'"), 0), url('admin/recomendacoes')],
     ['Chamadas abertas', (int)numeros_seguro(fn() => val('SELECT COUNT(*) FROM (' . CHAMADA_SELECT . ' WHERE ' . CHAMADA_VISIVEL . ') t'), 0), url('admin/voluntariado', ['ver' => 'abertas'])],

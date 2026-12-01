@@ -19,6 +19,7 @@
 
 <section class="secao">
   <nav class="menu">
+    <?php if (tem_perfil($eu)): ?><a class="menu-item" href="<?= e(url('conta')) ?>"><?= icon('conta') ?><span>Meu perfil na rede</span><?= icon('seta') ?></a><?php endif; ?>
     <a class="menu-item" href="<?= e(url('admin/usuarios')) ?>"><?= icon('usuarios') ?><span>Usuários</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/solicitacoes')) ?>"><?= icon('caixa') ?><span>Pedidos de alteração<?php if ($pendentes): ?> <b class="etiqueta etiqueta-vermelha"><?= $pendentes ?></b><?php endif; ?></span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/historico')) ?>"><?= icon('historico') ?><span>Histórico de atualizações</span><?= icon('seta') ?></a>

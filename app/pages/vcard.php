@@ -1,7 +1,7 @@
 <?php
 $eu = exigir_login();
 $p = carregar_perfil((int)$param);
-if (!$p || $p['papel'] !== 'usuario' || $p['status'] !== 'ativo') nao_encontrado();
+if (!$p || !tem_perfil($p) || $p['status'] !== 'ativo') nao_encontrado();
 
 $esc = fn($s) => str_replace(["\\", ';', ',', "\n"], ["\\\\", '\;', '\,', '\n'], (string)$s);
 $linhas = [

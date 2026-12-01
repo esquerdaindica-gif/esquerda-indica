@@ -51,7 +51,7 @@ $opModalidades = array_map(fn($r) => ['v' => $r['modalidade'], 't' => VAGA_MODAL
 $total = (int)val("SELECT COUNT(*) $from WHERE $w", $p);
 $vagas = all(VAGA_SELECT . " WHERE $w ORDER BY v.publicada_em DESC, v.id DESC LIMIT $porPagina OFFSET " . (($pagina - 1) * $porPagina), $p);
 
-$dv = $eu['papel'] === 'usuario' ? direito_vagas($eu) : null;
+$dv = tem_perfil($eu) ? direito_vagas($eu) : null;
 
 render('vagas', [
     'titulo' => 'Vagas',

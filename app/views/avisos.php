@@ -46,7 +46,7 @@ $nada = !$lista && !$noticias && !array_filter($filas, fn($f) => $f['total'] > 0
 <section class="secao">
   <div class="secao-cabeca"><h2 class="secao-titulo">Seus avisos</h2></div>
   <?php foreach ($lista as $a): $tipo = AVISOS_TIPOS[$a['tipo']] ?? ['icone' => 'info', 'rotulo' => 'Aviso']; $tag = $a['link'] ? 'a' : 'div'; ?>
-    <<?= $tag ?> class="aviso<?= $a['lido_em'] ? '' : ' aviso-novo' ?>"<?= $a['link'] ? ' href="' . e(url($a['link'])) . '"' : '' ?>>
+    <<?= $tag ?> class="aviso-item<?= $a['lido_em'] ? '' : ' aviso-novo' ?>"<?= $a['link'] ? ' href="' . e(url($a['link'])) . '"' : '' ?>>
       <span class="aviso-icone"><?= icon($tipo['icone']) ?></span>
       <span class="aviso-corpo">
         <span class="aviso-rotulo"><?= e($tipo['rotulo']) ?><?= $a['lido_em'] ? '' : ' <b class="aviso-ponto" aria-label="novo"></b>' ?></span>

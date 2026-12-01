@@ -1,6 +1,6 @@
 <?php
 $eu = exigir_login();
-if ($eu['papel'] === 'admin') redirect('admin');
+if (!tem_perfil($eu)) redirect('admin');
 
 $p = carregar_perfil((int)$eu['id']);
 $pendente = one("SELECT * FROM solicitacoes WHERE usuario_id = ? AND status = 'pendente' ORDER BY id DESC LIMIT 1", [$eu['id']]);

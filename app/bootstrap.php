@@ -35,6 +35,7 @@ if (config('debug')) {
 require APP_DIR . '/lib/db.php';
 require APP_DIR . '/lib/helpers.php';
 require APP_DIR . '/lib/auth.php';
+require APP_DIR . '/lib/papeis.php';
 require APP_DIR . '/lib/perfil.php';
 require APP_DIR . '/lib/foto.php';
 require APP_DIR . '/lib/mail.php';

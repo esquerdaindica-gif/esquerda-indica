@@ -39,7 +39,7 @@ function favorito_alvo(array $u, string $tipo, int $id): ?string
 {
     switch ($tipo) {
         case 'perfil':
-            $ok = val("SELECT 1 FROM usuarios WHERE id = ? AND papel = 'usuario' AND status = 'ativo'", [$id]);
+            $ok = val("SELECT 1 FROM usuarios WHERE id = ? AND " . sql_tem_perfil('') . " AND status = 'ativo'", [$id]);
             return $ok ? url('p/' . $id) : null;
         case 'iniciativa':
         case 'organizacao':
@@ -80,7 +80,7 @@ function favoritos_da_pessoa(array $u): array
         $total = (int)val('SELECT COUNT(*) FROM favoritos WHERE usuario_id = ?', [$uid]);
         if (!$total) return ['grupos' => [], 'fora' => 0];
         $grupos['perfil'] = all(PERFIL_SELECT . " JOIN favoritos f ON f.alvo_id = u.id AND f.tipo = 'perfil' AND f.usuario_id = ?
-            WHERE u.papel = 'usuario' AND u.status = 'ativo' ORDER BY f.criado_em DESC", [$uid]);
+            WHERE " . sql_tem_perfil() . " AND u.status = 'ativo' ORDER BY f.criado_em DESC", [$uid]);
         if (comunidade_ativa()) {
             foreach (['evento', 'iniciativa', 'organizacao'] as $tipo) {
                 $ordem = $tipo === 'evento' ? evento_sql_encerrado('x') . ', x.inicio_em' : 'f.criado_em DESC';
@@ -251,8 +251,8 @@ function recomendacoes_ativas(): bool
 /** Quem pode recomendar este perfil: membro ativo, que não é a própria pessoa nem a administração. */
 function recomendacao_pode_escrever(?array $u, array $perfil): bool
 {
-    return recomendacoes_ativas() && $u && ($u['status'] ?? '') === 'ativo' && ($u['papel'] ?? '') === 'usuario'
-        && (int)$u['id'] !== (int)$perfil['id'] && ($perfil['papel'] ?? '') === 'usuario' && ($perfil['status'] ?? '') === 'ativo';
+    return recomendacoes_ativas() && $u && ($u['status'] ?? '') === 'ativo' && tem_perfil($u)
+        && (int)$u['id'] !== (int)$perfil['id'] && tem_perfil($perfil) && ($perfil['status'] ?? '') === 'ativo';
 }
 
 /** Recomendações publicadas de um perfil, com o nome de quem escreveu. */
