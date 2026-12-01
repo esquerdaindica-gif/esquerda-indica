@@ -6,12 +6,12 @@ $ind = one("SELECT
     SUM(status = 'bloqueado') AS bloqueados,
     SUM(criado_em > NOW() - INTERVAL 7 DAY) AS novos7,
     SUM(edicoes_usadas >= edicoes_limite) AS sem_alteracoes
-  FROM usuarios WHERE papel = 'usuario'");
+  FROM usuarios WHERE " . sql_tem_perfil(''));
 $pendentes = (int)val("SELECT COUNT(*) FROM solicitacoes WHERE status = 'pendente'");
 $excluidos = (int)val("SELECT COUNT(*) FROM historico WHERE acao IN ('exclusao_usuario','exclusao_admin')");
 $ultimos = all('SELECT * FROM historico ORDER BY id DESC LIMIT 8');
 $vagasNoAr = (int)val("SELECT COUNT(*) FROM vagas v JOIN usuarios u ON u.id = v.usuario_id WHERE " . VAGA_VISIVEL);
-$empresas = (int)val("SELECT COUNT(*) FROM usuarios WHERE papel = 'usuario' AND cnpj IS NOT NULL");
+$empresas = (int)val("SELECT COUNT(*) FROM usuarios WHERE " . sql_tem_perfil('') . " AND cnpj IS NOT NULL");
 $comunidadePendentes = comunidade_pendencias();
 
 render('admin/painel', [

@@ -4,7 +4,7 @@
  * Editar uma vaga não gasta alterações do perfil.
  */
 $eu = exigir_login();
-if ($eu['papel'] === 'admin') redirect('admin/vagas');
+if (!tem_perfil($eu)) redirect('admin/vagas');
 
 $dv = direito_vagas($eu);
 $vaga = null;

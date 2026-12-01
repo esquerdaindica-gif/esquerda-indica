@@ -86,7 +86,7 @@ function avisos_canais_da_pessoa(array $u): array
     foreach (AVISOS_CANAIS as $k => $c) {
         if ($k === 'central' && !central_ativa()) continue;
         if ($k === 'equipe' && !avisos_equipe($u)) continue;
-        if ($k === 'recomendacoes' && (!recomendacoes_ativas() || ($u['papel'] ?? '') !== 'usuario')) continue;
+        if ($k === 'recomendacoes' && (!recomendacoes_ativas() || !tem_perfil($u))) continue;
         if ($k === 'lembretes' && !comunidade_ativa()) continue;
         if ($k === 'voluntariado' && !voluntariado_ativo()) continue;
         $canais[$k] = $c;

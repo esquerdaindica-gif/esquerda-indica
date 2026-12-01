@@ -44,6 +44,8 @@ if ($existe) {
     echo "Administrador criado: $email\n";
 }
 
+garantir_admin_principal();
+
 foreach ([UPLOAD_DIR, APP_ROOT . '/storage/excluidos'] as $dir) {
     if (!is_dir($dir)) mkdir($dir, 0775, true);
 }

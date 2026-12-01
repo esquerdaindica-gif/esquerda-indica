@@ -95,3 +95,33 @@ $autorTxt = ['usuario' => 'O próprio usuário', 'admin' => 'Administração', '
   </table>
 </section>
 <?php endif; ?>
+
+<?php if ($podeApagar): $aqui = url('admin/historico/' . $h['id']); ?>
+<section class="secao">
+  <nav class="menu">
+    <button type="button" class="menu-item perigo" data-abrir="#dialogo-apagar"><?= icon('lixeira') ?><span>Apagar este registro</span></button>
+    <?php if ($rastros): ?><button type="button" class="menu-item perigo" data-abrir="#dialogo-rastros"><?= icon('lixeira') ?><span>Apagar tudo desta conta excluída (<?= (int)$rastros ?>)</span></button><?php endif; ?>
+  </nav>
+</section>
+
+<?php
+$dialogos = ['dialogo-apagar' => ['apagar', 'Apagar este registro?', 'Ele sai do histórico de vez. Não dá para desfazer.', 'Sim, apagar']];
+if ($rastros) $dialogos['dialogo-rastros'] = ['apagar_rastros', 'Apagar tudo desta conta?',
+    ($rastros === 1 ? '1 registro será apagado' : "$rastros registros serão apagados") . ' do histórico, com os dados e a foto guardados. Não dá para desfazer.', 'Sim, apagar tudo'];
+foreach ($dialogos as $idDialogo => [$acaoDialogo, $tituloDialogo, $textoDialogo, $botaoDialogo]): ?>
+<div class="dialogo" id="<?= $idDialogo ?>" hidden>
+  <div class="dialogo-fundo" data-fechar></div>
+  <div class="dialogo-caixa" role="alertdialog" aria-modal="true" aria-labelledby="t-<?= $idDialogo ?>">
+    <div class="dialogo-icone"><?= icon('lixeira') ?></div>
+    <h2 id="t-<?= $idDialogo ?>"><?= e($tituloDialogo) ?></h2>
+    <p><?= e($textoDialogo) ?></p>
+    <form method="post" action="<?= e($aqui) ?>" class="form">
+      <?= csrf_field() ?><input type="hidden" name="acao" value="<?= $acaoDialogo ?>">
+      <div class="botoes-coluna">
+        <button type="submit" class="botao botao-primario botao-bloco"><?= e($botaoDialogo) ?></button>
+        <button type="button" class="botao botao-secundario botao-bloco" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<?php endforeach; endif; ?>

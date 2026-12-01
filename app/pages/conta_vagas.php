@@ -3,7 +3,7 @@
  * Minhas vagas: lista das vagas da empresa e ações rápidas (pausar, reativar, renovar, encerrar).
  */
 $eu = exigir_login();
-if ($eu['papel'] === 'admin') redirect('admin/vagas');
+if (!tem_perfil($eu)) redirect('admin/vagas');
 
 $dv = direito_vagas($eu);
 

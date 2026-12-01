@@ -1,7 +1,28 @@
 <?php
-exigir_admin();
+$eu = exigir_admin();
 $h = one('SELECT * FROM historico WHERE id = ?', [(int)$param]);
 if (!$h) nao_encontrado();
+
+if (is_post()) {
+    if (!pode_apagar_registros($eu)) nao_encontrado();
+    $acao = (string)input('acao');
+    $volta = str_starts_with($h['acao'], 'exclusao') ? ['acao' => 'exclusoes'] : [];
+    try {
+        if ($acao === 'apagar') {
+            registro_apagar($eu, (int)$h['id']);
+            flash('sucesso', 'Registro apagado.');
+        } elseif ($acao === 'apagar_rastros') {
+            $n = rastros_apagar($eu, (int)$h['usuario_id']);
+            flash('sucesso', $n === 1 ? '1 registro apagado.' : "$n registros apagados.");
+        } else {
+            redirect('admin/historico/' . $h['id']);
+        }
+    } catch (PapelErro $e) {
+        flash('erro', $e->getMessage());
+        redirect('admin/historico/' . $h['id']);
+    }
+    redirect('admin/historico', $volta);
+}
 
 $dados = $h['dados'] ? json_decode($h['dados'], true) : null;
 $autor = $h['autor_id'] ? one('SELECT responsavel, email FROM usuarios WHERE id = ?', [$h['autor_id']]) : null;
@@ -23,5 +44,7 @@ render('admin/historico_item', [
     'dados' => $dados,
     'autor' => $autor,
     'existe' => $existe,
+    'podeApagar' => pode_apagar_registros($eu),
+    'rastros' => $h['usuario_id'] && !$existe ? count(registros_da_conta_excluida((int)$h['usuario_id'])) : 0,
     'fotoArquivada' => $fotoArquivada,
 ]);

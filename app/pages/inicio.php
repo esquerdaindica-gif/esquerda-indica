@@ -6,7 +6,7 @@ if (!$u) {
     render('apresentacao', ['cont' => $cont, 'semAbas' => true, 'semTopo' => true]);
 }
 
-$base = "u.papel = 'usuario' AND u.status = 'ativo'";
+$base = sql_tem_perfil() . " AND u.status = 'ativo'";
 $recentes = all(PERFIL_SELECT . " WHERE $base ORDER BY u.criado_em DESC, u.id DESC LIMIT 10");
 
 $servicosTop = all("SELECT u.servico_id, COALESCE(s.nome, u.servico_outro) AS nome, COUNT(*) AS n

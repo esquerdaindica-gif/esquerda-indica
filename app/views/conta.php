@@ -87,7 +87,7 @@
 <section class="secao">
   <nav class="menu">
     <form method="post" action="<?= e(url('sair')) ?>"><?= csrf_field() ?><button type="submit" class="menu-item"><?= icon('sair') ?><span>Sair da conta</span></button></form>
-    <button type="button" class="menu-item perigo" data-abrir="#dialogo-excluir"><?= icon('lixeira') ?><span>Excluir meu cadastro</span></button>
+    <?php if ($p['papel'] !== 'admin'): ?><button type="button" class="menu-item perigo" data-abrir="#dialogo-excluir"><?= icon('lixeira') ?><span>Excluir meu cadastro</span></button><?php endif; ?>
   </nav>
   <p class="centro texto-pequeno texto-fraco" style="margin-top:14px">Conta criada em <?= e(data_br($p['criado_em'])) ?> com <?= e($p['email']) ?></p>
 </section>

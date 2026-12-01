@@ -225,3 +225,14 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 ### Alterado
 - A limpeza diária apaga avisos lidos há mais de 90 dias e qualquer aviso com mais de um ano.
 - O cache do app instalado passa para `ei-v6`.
+
+## [0.9.0] 30/11/2026: tipos de usuário
+
+- No painel, a administração define o tipo de cada conta: membro, editor de mídia ou administrador. Dar ou tirar o cargo de administrador pede a senha de quem está fazendo.
+- O administrador principal (o mais antigo) não pode ser excluído, bloqueado, rebaixado nem alterado por outra pessoa.
+- Para editar, bloquear, trocar a senha ou excluir outro administrador, primeiro é preciso retirar o cargo.
+- Quem é promovido a administrador continua com o perfil na rede e acessa "Meu perfil na rede" pelo painel.
+- A lista de usuários mostra também os administradores, com filtros por tipo.
+- Banco: migração `0007_tipos_usuario.sql`.
+- A página inicial mostra três números: profissionais ativos, vagas abertas e cidades atendidas.
+- Corrigido o visual das caixas de informação (como a do cadeado na página inicial), que a lista do sino estava alterando.

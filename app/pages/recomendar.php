@@ -2,7 +2,7 @@
 // Escrever, editar ou apagar a própria recomendação para um perfil.
 $eu = exigir_login();
 $p = carregar_perfil((int)$param);
-if (!$p || $p['papel'] !== 'usuario' || $p['status'] !== 'ativo' || !recomendacoes_ativas()) nao_encontrado();
+if (!$p || !tem_perfil($p) || $p['status'] !== 'ativo' || !recomendacoes_ativas()) nao_encontrado();
 $minha = recomendacao_da_pessoa((int)$p['id'], (int)$eu['id']);
 if (!recomendacao_pode_escrever($eu, $p) || ($minha['status'] ?? '') === 'removida') redirect('p/' . $p['id']);
 

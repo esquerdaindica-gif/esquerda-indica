@@ -7,9 +7,7 @@
 <section class="capa">
   <h1 class="capa-titulo">Os contatos do grupo, agora na palma da mão.</h1>
   <p class="capa-texto">Encontre profissionais de confiança da nossa rede por serviço, estado e cidade. E deixe seu trabalho fácil de achar.</p>
-  <div class="numeros">
-    <div class="numero"><span class="numero-valor"><?= numero($cont['ativos']) ?></span><span class="numero-rotulo"><?= $cont['ativos'] === 1 ? 'profissional ativo' : 'profissionais ativos' ?></span></div>
-  </div>
+  <?php partial('numeros_rede', ['cont' => $cont, 'comLink' => false]); ?>
   <div class="botoes">
     <a class="botao botao-branco" href="<?= e(url('cadastro')) ?>">Criar conta</a>
     <a class="botao botao-contorno-branco" href="<?= e(url('entrar')) ?>">Entrar</a>

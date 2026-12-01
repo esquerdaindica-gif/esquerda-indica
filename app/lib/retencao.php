@@ -15,6 +15,56 @@
 
 const RETENCAO_ROTULO_ANONIMO = 'Conta excluída (dados anonimizados)';
 
+/** Só o administrador principal faz a manutenção dos registros. Confere direto no banco. */
+function pode_apagar_registros(?array $u): bool
+{
+    return $u !== null && (bool)val("SELECT 1 FROM usuarios WHERE id = ? AND admin_principal = 1 AND papel = 'admin' AND status = 'ativo'", [$u['id']]);
+}
+
+/** Apaga as linhas informadas do histórico, junto com as fotos arquivadas que elas guardam. */
+function registros_remover(array $linhas): int
+{
+    foreach ($linhas as $h) {
+        $foto = json_decode((string)$h['dados'], true)['perfil']['foto'] ?? null;
+        if (str_starts_with($h['acao'], 'exclusao') && is_string($foto) && preg_match('/^[a-f0-9]{24}\.(webp|jpg)$/', $foto)) {
+            $arq = APP_ROOT . '/storage/excluidos/' . $foto;
+            if (is_file($arq)) @unlink($arq);
+        }
+        q('DELETE FROM historico WHERE id = ?', [$h['id']]);
+    }
+    return count($linhas);
+}
+
+function registro_apagar(array $quem, int $id): void
+{
+    if (!pode_apagar_registros($quem)) throw new PapelErro('Só o administrador principal pode apagar registros.');
+    registros_remover(all('SELECT * FROM historico WHERE id = ?', [$id]));
+}
+
+/**
+ * Registros ligados a uma conta que já foi excluída: os que falam dela e os que ela mesma gerou.
+ * Ações que ela tenha feito como administração sobre outras contas ficam.
+ */
+function registros_da_conta_excluida(int $uid): array
+{
+    if ($uid <= 0 || val('SELECT 1 FROM usuarios WHERE id = ?', [$uid])) return [];
+    return all("SELECT * FROM historico WHERE usuario_id = ? OR (autor_id = ? AND autor_tipo <> 'admin')", [$uid, $uid]);
+}
+
+/** Apaga todos os registros de uma conta excluída. Devolve quantos foram. */
+function rastros_apagar(array $quem, int $uid): int
+{
+    if (!pode_apagar_registros($quem)) throw new PapelErro('Só o administrador principal pode apagar registros.');
+    if (val('SELECT 1 FROM usuarios WHERE id = ?', [$uid])) throw new PapelErro('Essa conta ainda existe. Exclua o cadastro antes.');
+    $linhas = registros_da_conta_excluida($uid);
+    // Tentativas de login do e-mail da conta, se o e-mail não estiver em uso de novo
+    foreach ($linhas as $h) {
+        $email = json_decode((string)$h['dados'], true)['perfil']['email'] ?? null;
+        if (is_string($email) && !val('SELECT 1 FROM usuarios WHERE email = ?', [$email])) q('DELETE FROM tentativas_login WHERE email = ?', [$email]);
+    }
+    return transacao(fn() => registros_remover($linhas));
+}
+
 function limpeza_retencao(?int $dias = null): array
 {
     $dias = $dias ?? max(30, (int)cfg('retencao_excluidos_dias'));

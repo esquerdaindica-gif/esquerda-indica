@@ -256,8 +256,24 @@ function historico(?int $usuarioId, ?string $label, string $acao, string $resumo
 
 function contadores(): array
 {
-    $r = one("SELECT COUNT(*) total, SUM(status = 'ativo') ativos FROM usuarios WHERE papel = 'usuario'");
+    $r = one("SELECT COUNT(*) total, SUM(status = 'ativo') ativos FROM usuarios WHERE " . sql_tem_perfil(''));
     return ['total' => (int)$r['total'], 'ativos' => (int)$r['ativos']];
+}
+
+/**
+ * Números da página inicial: [valor, rótulo, rota]. O de vagas só entra com a função ligada.
+ * Cidades conta as cidades onde há profissional ativo.
+ */
+function numeros_inicio(int $ativos): array
+{
+    $itens = [[$ativos, $ativos === 1 ? 'profissional ativo' : 'profissionais ativos', 'buscar']];
+    if (cfg('vagas_ativas') === '1') {
+        $vagas = (int)val('SELECT COUNT(*) FROM vagas v JOIN usuarios u ON u.id = v.usuario_id WHERE ' . VAGA_VISIVEL);
+        $itens[] = [$vagas, $vagas === 1 ? 'vaga aberta' : 'vagas abertas', 'vagas'];
+    }
+    $cidades = (int)val("SELECT COUNT(DISTINCT cidade_id) FROM usuarios WHERE " . sql_tem_perfil('') . " AND status = 'ativo' AND cidade_id IS NOT NULL");
+    $itens[] = [$cidades, $cidades === 1 ? 'cidade atendida' : 'cidades atendidas', null];
+    return $itens;
 }
 
 /* ========== Componentes de formulário ========== */
@@ -340,6 +356,7 @@ function dados_estados_js(): array
 /* ========== Histórico: rótulos das ações ========== */
 
 const ACOES_HISTORICO = [
+    'tipo_usuario' => 'Tipo de usuário',
     'cadastro'          => 'Cadastro',
     'edicao'            => 'Edição pelo usuário',
     'edicao_admin'      => 'Edição pela administração',
